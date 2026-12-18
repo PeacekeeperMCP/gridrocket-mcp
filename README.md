@@ -8,16 +8,61 @@
 
 Official remote MCP server for GridRocket. Browse 45 cloud AI agent server plans across regions (Hermes, Paperclip, PasClaw, OpenClaw, OpenCode), inspect server status and health checks, launch, reboot, or destroy machines, and proxy authenticated HTTP requests to deployed agents.
 
-> **Declarative Wrapper Repository:** This public repository contains the official client manifests, plugin definitions, skills, icon assets, and documentation for the hosted **GridRocket** remote MCP service (`io.github.PeacekeeperMCP/gridrocket`) operated by **Peacekeeper Enterprises, LLC** ([peacekeeper.com](https://www.peacekeeper.com/) / GitHub org [`fmxexpress`](https://github.com/fmxexpress)). No API keys, OAuth secrets, or credentials are stored in this repository.
+> **Declarative Wrapper Repository:** This public repository contains the official client manifests, plugin definitions, skills, icon assets, and documentation for the hosted **GridRocket** remote MCP service (`io.github.PeacekeeperMCP/gridrocket`) operated by **Peacekeeper Enterprises, LLC** ([peacekeeper.com](https://www.peacekeeper.com/) / GitHub [`fmxexpress`](https://github.com/fmxexpress)). No API keys, OAuth secrets, or credentials are stored in this repository.
 
 - **Remote MCP Endpoint:** `https://gridrocket.dev/mcp` (Streamable HTTP + OAuth 2.1)
 - **Website:** https://gridrocket.dev
 - **Connection & Setup Docs:** https://gridrocket.dev/connect
 - **Official MCP Registry ID:** `io.github.PeacekeeperMCP/gridrocket`
+- **Account & Pricing:** Browsing server plans and listing your instances is free; launching dedicated cloud servers requires a paid GridRocket monthly subscription (starting at $99/mo).
 
 ---
 
 ## Installation
+
+### VS Code (`.vscode/mcp.json`)
+```json
+{
+  "servers": {
+    "gridrocket": {
+      "type": "http",
+      "url": "https://gridrocket.dev/mcp"
+    }
+  }
+}
+```
+
+### Cursor / GitHub Copilot CLI / Generic MCP Client (`.mcp.json` / `~/.copilot/mcp-config.json`)
+```json
+{
+  "mcpServers": {
+    "gridrocket": {
+      "type": "http",
+      "url": "https://gridrocket.dev/mcp"
+    }
+  }
+}
+```
+
+### Google Antigravity (`agy` CLI / IDE)
+Add as a remote Streamable HTTP MCP server:
+```bash
+agy mcp add --type http gridrocket https://gridrocket.dev/mcp
+```
+Then run `/mcp` inside `agy` and select **Authenticate** to complete OAuth 2.1, or install this repository directly as a plugin:
+```bash
+agy plugin install https://github.com/PeacekeeperMCP/gridrocket-mcp
+```
+Global/workspace config (`~/.gemini/config/mcp_config.json` or `.agents/mcp_config.json`, also shipped in [`mcp_config.json`](./mcp_config.json)):
+```json
+{
+  "mcpServers": {
+    "gridrocket": {
+      "serverUrl": "https://gridrocket.dev/mcp"
+    }
+  }
+}
+```
 
 ### Claude Code
 ```bash
@@ -40,20 +85,31 @@ Or install the plugin directly from [`awesome-codex-plugins`](https://github.com
 gemini extensions install https://github.com/PeacekeeperMCP/gridrocket-mcp
 ```
 
+### Kimi Code CLI (`kimi`)
+```bash
+kimi mcp add --transport http --auth oauth gridrocket https://gridrocket.dev/mcp
+kimi mcp auth gridrocket
+```
+Or install directly as a Kimi plugin inside the TUI (configured via [`.kimi-plugin/plugin.json`](./.kimi-plugin/plugin.json)):
+```text
+/plugins install https://github.com/PeacekeeperMCP/gridrocket-mcp
+/reload
+```
+
+### DeepSeek Harness (`dsh`)
+This repository includes [`.dsh/mcp.json`](./.dsh/mcp.json) in workspace MCP format, or you can configure the remote Streamable HTTP endpoint in **Settings -> MCP** (`Authenticate` for OAuth 2.1 DCR + PKCE) or in `cordis.patch.yml`:
+```yaml
+- insert:
+    - id: mcp-gridrocket
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: gridrocket
+        transport: streamable-http
+        url: https://gridrocket.dev/mcp
+```
+
 ### Kiro IDE / CLI
 Import this repository URL directly in Kiro (**Powers -> Add Custom Power -> Import from GitHub**) or install via the Kiro Powers Registry once listed.
-
-### Cursor / VS Code / Generic MCP Client (`mcp.json` / `.mcp.json`)
-```json
-{
-  "mcpServers": {
-    "gridrocket": {
-      "type": "http",
-      "url": "https://gridrocket.dev/mcp"
-    }
-  }
-}
-```
 
 ### Windsurf / Devin Desktop (`mcp_config.json`)
 ```json
