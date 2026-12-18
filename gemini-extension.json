@@ -1,0 +1,15 @@
+{
+  "name": "gridrocket",
+  "version": "1.0.0",
+  "description": "View provisioned AI agent servers and browse available cloud server plans and sizes.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "gridrocket": {
+      "type": "http",
+      "url": "https://gridrocket.dev/mcp",
+      "oauth": {
+        "enabled": true
+      }
+    }
+  }
+}

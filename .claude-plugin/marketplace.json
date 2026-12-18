@@ -1,0 +1,24 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "gridrocket-marketplace",
+  "description": "Official GridRocket Claude Code plugin.",
+  "owner": {
+    "name": "Peacekeeper Enterprises, LLC",
+    "email": "mcp@peacekeeper.com",
+    "url": "https://www.peacekeeper.com/"
+  },
+  "plugins": [
+    {
+      "name": "gridrocket",
+      "source": "./",
+      "description": "View provisioned AI agent servers and browse available cloud server plans and sizes.",
+      "category": "deployment",
+      "tags": [
+        "gridrocket",
+        "cloud-servers",
+        "ai-agents",
+        "remote-mcp"
+      ]
+    }
+  ]
+}
