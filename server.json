@@ -3,7 +3,7 @@
   "name": "io.github.PeacekeeperMCP/gridrocket",
   "title": "GridRocket",
   "description": "View provisioned AI agent servers and browse available cloud server plans and sizes.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://gridrocket.dev/connect",
   "repository": {
     "url": "https://github.com/PeacekeeperMCP/gridrocket-mcp",

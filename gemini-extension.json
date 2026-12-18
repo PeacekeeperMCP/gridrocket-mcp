@@ -1,6 +1,6 @@
 {
   "name": "gridrocket",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "View provisioned AI agent servers and browse available cloud server plans and sizes.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
