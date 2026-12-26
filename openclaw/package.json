@@ -1,0 +1,55 @@
+{
+  "name": "@peacekeepermcp/gridrocket",
+  "version": "1.0.1",
+  "description": "Official remote MCP server plugin for GridRocket. Browse 45 cloud AI agent server plans (Hermes, Paperclip, PasClaw, OpenClaw, OpenCode), inspect server health, manage instances, and proxy authenticated requests to deployed agents.",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Peacekeeper Enterprises, LLC",
+    "email": "mcp@peacekeeper.com",
+    "url": "https://www.peacekeeper.com/"
+  },
+  "homepage": "https://gridrocket.dev/connect",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PeacekeeperMCP/gridrocket-mcp.git",
+    "directory": "openclaw"
+  },
+  "bugs": {
+    "url": "https://github.com/PeacekeeperMCP/gridrocket-mcp/issues"
+  },
+  "keywords": [
+    "gridrocket",
+    "mcp",
+    "oauth",
+    "cloud-servers",
+    "agent-hosting",
+    "deployment"
+  ],
+  "files": [
+    "index.js",
+    "openclaw.plugin.json",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "hostTargets": [
+      "openclaw"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.1",
+      "minGatewayVersion": "2026.12.1"
+    },
+    "build": {
+      "openclawVersion": "2026.12.1"
+    },
+    "install": {
+      "clawhubSpec": "@peacekeepermcp/gridrocket",
+      "minHostVersion": ">=2026.12.1"
+    }
+  }
+}
