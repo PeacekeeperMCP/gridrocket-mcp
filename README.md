@@ -1,5 +1,7 @@
 # GridRocket MCP
 
+<meta name="mcpmails-verify" content="gridrocket">
+
 <div align="center">
 <img src="./assets/icon.svg"> 
 </div>
