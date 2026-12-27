@@ -1,0 +1,9 @@
+- insert:
+    - id: mcp-server-gridrocket
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: gridrocket
+        transport: streamable-http
+        url: https://gridrocket.dev/mcp
+        oauth:
+          credentialKey: mcp-client/gridrocket
