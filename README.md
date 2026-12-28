@@ -120,12 +120,15 @@ This repository ships [`package.json`](./package.json) (`dsh.bundle.patch`) and 
 OAuth 2.1 DCR + PKCE is configured via `oauth.credentialKey` (`mcp-client/gridrocket`). Requires DeepSeek Harness `0.3+`.
 
 ### Hermes Agent
-Install from the Hermes plugin catalog (requires Hermes `>=1.0.0`), then sign in with OAuth 2.1:
+Install from the Hermes plugin catalog (requires Hermes `>=1.0.0`). This package bundles both **GridRocket** (`https://gridrocket.dev/mcp`) and **GridRocket Relay** (`https://gridrocket.dev/mcp/relay`) as separately named servers in [`mcp.json`](./mcp.json), each with its own login and skill (`skills/gridrocket/SKILL.md` and `skills/gridrocket-relay/SKILL.md`):
 ```bash
 hermes plugins install gridrocket
 hermes mcp login gridrocket
+hermes mcp login gridrocket-relay
 ```
-This repository declares `extensions["com.nousresearch.hermes"].servers.gridrocket.trust = "untrusted"` in [`plugin.json`](./plugin.json) so all calls, including reads, require approval by default and unattended calls without a grant are refused. Read-only tools emit `readOnlyHint: true`.
+This repository declares `trust = "untrusted"` for both `gridrocket` and `gridrocket-relay` under `extensions["com.nousresearch.hermes"].servers` in [`plugin.json`](./plugin.json) so all calls, including reads, require approval by default and unattended calls without a grant are refused. Read-only tools emit `readOnlyHint: true`.
+
+> Note: [`cordis.patch.yml`](./cordis.patch.yml) registers only `gridrocket` for DeepSeek Harness; `gridrocket-relay` is packaged separately in `PeacekeeperMCP/gridrocket-relay-mcp` for DSH.
 
 ### Kiro IDE / CLI
 Import this repository URL directly in Kiro (**Powers -> Add Custom Power -> Import from GitHub**) or install via the Kiro Powers Registry once listed.
@@ -176,9 +179,9 @@ All **13 live MCP tools** (verified via `tools/list`, with explicit `readOnlyHin
 | `list_my_servers` | Read-only | List the signed-in user's rented GridRocket servers with plan, status, and machine address. |
 | `list_plans` | Read-only | List the GridRocket server plans that can be rented. |
 | `get_server` | Read-only | Details for one of your servers: status, machine status, address, and recent health checks with uptime. |
-| `relaunch_server` | Write (confirm) | Start a fresh machine on one of your paid servers that currently has no machine. |
-| `reboot_server` | Write (confirm) | Restart the machine on one of your servers (data on the machine is kept). |
-| `destroy_server_machine` | Write (destructive, confirm) | Destroy the machine on one of your servers (data is lost) while keeping the paid server. |
+| `relaunch_server` | Write (confirm) | Start a fresh machine on one of your paid servers that currently has no machine (does not interrupt running services). |
+| `reboot_server` | Write (confirm) | Restart the machine on one of your servers (interrupts running services; data on the machine is kept). |
+| `destroy_server_machine` | Write (destructive, confirm) | Destroy the machine on one of your servers (data is lost; **does not cancel billing** — keeps the paid server slot active). |
 | `call_agent` | Write (confirm) | Send one HTTP request to the agent running on a machine with server-side gateway token injection. |
 | `list_test_options` | Read-only (admin only) | List every agent/provider/location/size plan that can be test-launched. |
 | `list_server_tests` | Read-only (admin only) | List the 100 most recent test-harness runs with status and machine address. |
@@ -187,15 +190,35 @@ All **13 live MCP tools** (verified via `tools/list`, with explicit `readOnlyHin
 | `destroy_test_machine` | Write (admin only, destructive, confirm) | Stop one test and destroy its machine. |
 | `destroy_all_test_machines` | Write (admin only, destructive, confirm) | Destroy every test-harness machine that is still alive. |
 
+### GridRocket Relay (`gridrocket-relay`, 6 live MCP tools)
+
+All **6 live MCP tools** at `https://gridrocket.dev/mcp/relay` (verified via `tools/list`, with explicit `readOnlyHint` annotations on every tool):
+
+| Tool | Mode | Description |
+|---|---|---|
+| `list_relays` | Read-only | List the relays (machines) you can compile on: id, name, and whether each is online. |
+| `compiler_info` | Read-only | Check whether the relay's Windows machine is connected and list Delphi versions / target platforms. |
+| `get_job` | Read-only | Status and result of a compile job, compiler diagnostics (up to 200 lines), and short-lived result ZIP link. |
+| `create_upload` | Write (confirm) | Get an `upload_id` and short-lived signed `upload_url` (Supabase Storage) to HTTP PUT a project source ZIP. |
+| `compile` | Write (confirm) | Queue a compile job for the uploaded project on the user's paired local Windows Delphi/Free Pascal machine. |
+| `cancel_job` | Write (confirm) | Cancel a queued or running compile job. |
+
+#### Relay Data Flow, Storage & Retention
+- **Upload & artifact host:** Short-lived private signed **Supabase Storage** URLs (separate from `gridrocket.dev`), using `/storage/v1/object/sign/relay-inputs/...` (10-minute connector download TTL) and `/storage/v1/object/upload/sign/relay-results/...` (2-hour connector upload TTL, max 200 MB).
+- **Retention:** Source ZIPs and compiled result ZIPs are reachable only via private signed links and **deleted after 7 days** (see [gridrocket.dev/relay](https://gridrocket.dev/relay)). The local connector deletes its temporary job folder after each build.
+- **Hosted service vs paired local Windows machine** (see [gridrocket.dev/docs/relay-connector](https://gridrocket.dev/docs/relay-connector)):
+  - **Hosted service (`gridrocket.dev` + Supabase Storage):** Auth, job queue, online presence (25 s long-poll; offline after 60 s), source ZIP screening (allowlisted extensions plus `.rc`-referenced assets excluding executables/scripts/MSBuild files, max 50 MB zipped / 250 MB unzipped / 5,000 files, no nested archives or path traversal, build events rejected unless enabled), signed storage links, and up to 200 compiler diagnostic lines. **Never runs a compiler.**
+  - **Paired local Windows machine (`GridRocketRelay` connector):** Outbound HTTPS only (no open ports); extracts each ZIP into a fresh empty folder; enforces `scan_sources = true` and `allow_build_events = false` (also blanked on MSBuild CLI); runs MSBuild/`dcc32`/`dcc64`/`fpc` locally as a non-admin user with no shell and a timeout; uploads the result ZIP (`build.log`, `result.json`, `output/`); and deletes the local job folder. **Compile only** — no shell, no file browsing, no general commands.
+
 ---
 
 ## Authentication & Network Endpoints
 
-- **Transport:** MCP Streamable HTTP (`https://gridrocket.dev/mcp`)
-- **Protected Resource Metadata (RFC 9728):** `https://gridrocket.dev/.well-known/oauth-protected-resource`
+- **Transport:** MCP Streamable HTTP (`https://gridrocket.dev/mcp` and `https://gridrocket.dev/mcp/relay`)
+- **Protected Resource Metadata (RFC 9728):** `https://gridrocket.dev/.well-known/oauth-protected-resource` (`gridrocket`) and `https://gridrocket.dev/.well-known/oauth-protected-resource/mcp/relay` (`gridrocket-relay`)
 - **Authorization Server Metadata (RFC 8414):** `https://ytlusyqxrcdpheegtypn.supabase.co/auth/v1/.well-known/oauth-authorization-server`
-- **OAuth Flow:** OAuth 2.1 Authorization Code + PKCE (`S256`) with Dynamic Client Registration (RFC 7591). All tokens are negotiated and stored locally by your MCP client — never committed here.
-- **Pricing & Quotas:** Browsing server plans and listing your instances is free; launching dedicated cloud servers requires a paid GridRocket monthly subscription (starting at $99/mo).
+- **OAuth Flow:** OAuth 2.1 Authorization Code + PKCE (`S256`) with Dynamic Client Registration (RFC 7591). All tokens are negotiated and stored locally by your MCP client — never committed here. (`gridrocket-relay` also supports static Bearer tool tokens externally.)
+- **Pricing & Quotas:** Browsing server plans and listing your instances is free; launching dedicated cloud servers requires a paid GridRocket monthly subscription (starting at $99/mo; destroying a machine does **not** cancel billing). GridRocket Relay is `$9.99/mo` standalone (1,000 compiles/mo, 25 GB transfer/mo) or included at `$0` extra with every paid GridRocket server.
 
 ---
 
