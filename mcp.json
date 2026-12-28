@@ -4,10 +4,6 @@
     "gridrocket": {
       "type": "streamable-http",
       "url": "https://gridrocket.dev/mcp"
-    },
-    "gridrocket-relay": {
-      "type": "streamable-http",
-      "url": "https://gridrocket.dev/mcp/relay"
     }
   }
 }
