@@ -29,8 +29,8 @@ OpenClaw owns the OAuth 2.1 tokens locally. This plugin package contains no cred
 
 ## Available Tools (13)
 
-- **Read-only:** `list_plans`, `list_my_servers`, `list_test_options`, `get_server_test`, `list_server_tests`, `get_server`
-- **Mutating / confirmation required:** `start_server_test`, `destroy_test_machine`, `destroy_all_test_machines`, `relaunch_server`, `reboot_server`, `destroy_server_machine`, `call_agent`
+- **Read-only:** `list_plans`, `list_my_servers`, `get_server` (plus admin-only `list_test_options`, `list_server_tests`)
+- **Mutating / side-effecting / confirmation required (`readOnlyHint: false`):** `start_server_test`, `get_server_test`, `destroy_test_machine`, `destroy_all_test_machines` (admin only), `relaunch_server`, `reboot_server`, `destroy_server_machine`, `call_agent` (`get_server_test` runs a fresh check round per call)
 
 ## Safety & Pricing
 
