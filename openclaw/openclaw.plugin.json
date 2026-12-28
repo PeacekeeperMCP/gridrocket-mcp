@@ -2,16 +2,19 @@
   "id": "gridrocket",
   "name": "GridRocket",
   "description": "Manage provisioned cloud AI agent servers across Hermes, Paperclip, PasClaw, OpenClaw, and OpenCode through GridRocket's hosted OAuth MCP server.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "categories": [
     "infrastructure"
   ],
-  "homepage": "https://gridrocket.dev",
+  "homepage": "https://gridrocket.dev/connect",
   "privacyPolicyUrl": "https://gridrocket.dev/privacy",
   "termsOfServiceUrl": "https://gridrocket.dev/terms",
   "recommendedPrompts": [
-    "List available GridRocket cloud server plans across regions.",
-    "Show my provisioned GridRocket AI agent servers and their health status."
+    "List available cloud AI agent server plans across regions.",
+    "Show my provisioned AI agent servers and their health status."
+  ],
+  "skills": [
+    "./skills"
   ],
   "activation": {
     "onStartup": false

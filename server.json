@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.PeacekeeperMCP/gridrocket",
   "title": "GridRocket",
-  "description": "View provisioned AI agent servers and browse available cloud server plans and sizes.",
-  "version": "1.0.1",
+  "description": "Browse 45 AI agent server plans, manage/reboot/destroy instances, and proxy requests to agents.",
+  "version": "1.0.2",
   "websiteUrl": "https://gridrocket.dev/connect",
   "repository": {
     "url": "https://github.com/PeacekeeperMCP/gridrocket-mcp",

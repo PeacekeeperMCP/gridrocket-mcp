@@ -1,11 +1,11 @@
 {
   "identifier": "gridrocket",
   "name": "GridRocket",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Official remote MCP server for GridRocket. Browse 45 cloud AI agent server plans across regions (Hermes, Paperclip, PasClaw, OpenClaw, OpenCode), inspect server status and health checks, launch, reboot, or destroy machines, and proxy authenticated HTTP requests to deployed agents.",
-  "author": "PeacekeeperMCP",
-  "authorUrl": "https://github.com/PeacekeeperMCP",
-  "homepage": "https://gridrocket.dev",
+  "author": "Peacekeeper Enterprises, LLC",
+  "authorUrl": "https://www.peacekeeper.com/",
+  "homepage": "https://gridrocket.dev/connect",
   "icon": "https://raw.githubusercontent.com/PeacekeeperMCP/gridrocket-mcp/main/assets/icon.png",
   "category": "developer",
   "tags": [
@@ -17,19 +17,231 @@
   "cloudEndpoint": "https://gridrocket.dev/mcp",
   "tools": [
     {
-      "name": "list_plans",
-      "description": "Browse 45 cloud server plans including agent runtime, OS, vCPU/RAM, region, and pricing.",
+      "name": "list_my_servers",
+      "description": "List the signed-in user's rented GridRocket servers with plan, status and machine address.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {},
+        "additionalProperties": false
       }
     },
     {
-      "name": "list_my_servers",
-      "description": "List your provisioned cloud AI agent servers, status, and health summaries.",
+      "name": "list_plans",
+      "description": "List the GridRocket server plans that can be rented.",
       "inputSchema": {
         "type": "object",
-        "properties": {}
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_server",
+      "description": "Details for one of your servers: status, machine status, address, and recent health checks with uptime.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serverId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Server id from list_my_servers."
+          }
+        },
+        "required": [
+          "serverId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "relaunch_server",
+      "description": "Start a fresh machine on one of your paid servers that currently has no machine (same as the Launch button).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serverId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Server id from list_my_servers."
+          }
+        },
+        "required": [
+          "serverId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reboot_server",
+      "description": "Restart the machine on one of your servers. Data on the machine is kept.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serverId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Server id from list_my_servers."
+          }
+        },
+        "required": [
+          "serverId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "destroy_server_machine",
+      "description": "Destroy the machine on one of your servers (its data is lost) but keep the paid server so a new machine can be launched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serverId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Server id from list_my_servers."
+          }
+        },
+        "required": [
+          "serverId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "call_agent",
+      "description": "Send one HTTP request to the agent running on a machine and return its reply, e.g. GET /health, GET /v1/models, or POST /v1/chat/completions. GridRocket attaches the machine's gateway token server-side.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serverId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Server id from list_my_servers."
+          },
+          "testId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Admin only. Test id from list_server_tests."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST"
+            ],
+            "default": "GET"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "description": "Path on the machine, starting with /, e.g. /v1/models."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Request body for POST; JSON is sent as application/json."
+          },
+          "useToken": {
+            "type": "boolean",
+            "default": true,
+            "description": "Attach the gateway token. Set false to check that the agent rejects unauthenticated requests."
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120,
+            "default": 30
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_test_options",
+      "description": "Admin only. List every agent/provider/location/size plan that can be test-launched; the cheapest per agent×provider×OS is marked default.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_server_tests",
+      "description": "Admin only. List the 100 most recent test-harness runs with status and machine address.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "start_server_test",
+      "description": "Admin only. Launch a real, unbilled test machine for a plan and start health checks. Costs real provider money; poll get_server_test for results.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Plan id from list_test_options."
+          },
+          "keepMachine": {
+            "type": "boolean",
+            "description": "Keep the machine after the test finishes for inspection (default false)."
+          }
+        },
+        "required": [
+          "planId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_server_test",
+      "description": "Admin only. Run a fresh check round for one test and return its status, the 5 checks, machine address and any error.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "testId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Test id from start_server_test or list_server_tests."
+          }
+        },
+        "required": [
+          "testId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "destroy_test_machine",
+      "description": "Admin only. Stop one test (marks it failed if still running) and destroy its machine.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "testId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Test id."
+          }
+        },
+        "required": [
+          "testId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "destroy_all_test_machines",
+      "description": "Admin only. Destroy every test-harness machine that is still alive.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
       }
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "gridrocket-marketplace",
   "description": "Official GridRocket Claude Code plugin.",
   "owner": {
@@ -11,13 +11,18 @@
     {
       "name": "gridrocket",
       "source": "./",
-      "description": "View provisioned AI agent servers and browse available cloud server plans and sizes.",
+      "description": "Official remote MCP server for GridRocket. Browse 45 cloud AI agent server plans across regions (Hermes, Paperclip, PasClaw, OpenClaw, OpenCode), inspect server status and health checks, launch, reboot, or destroy machines, and proxy authenticated HTTP requests to deployed agents.",
       "category": "deployment",
       "tags": [
         "gridrocket",
         "cloud-servers",
         "ai-agents",
-        "remote-mcp"
+        "remote-mcp",
+        "hermes",
+        "paperclip",
+        "pasclaw",
+        "openclaw",
+        "opencode"
       ]
     }
   ]

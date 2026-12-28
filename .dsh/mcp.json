@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "gridrocket": {
-      "type": "http",
-      "url": "https://gridrocket.dev/mcp"
-    }
-  }
-}

@@ -1,6 +1,6 @@
 {
   "name": "@peacekeepermcp/gridrocket-mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Official remote MCP server for GridRocket (Streamable HTTP + OAuth 2.1). Browse 45 cloud AI agent server plans (Hermes, Paperclip, PasClaw, OpenClaw, OpenCode), manage instances, and call deployed agents.",
   "license": "MIT",
   "author": {
@@ -25,8 +25,11 @@
     "gridrocket",
     "cloud-agents",
     "server-hosting",
+    "hermes",
+    "paperclip",
+    "pasclaw",
     "openclaw",
-    "hermes"
+    "opencode"
   ],
   "engines": {
     "dsh": ">=0.3.0-0 <0.5.0"
